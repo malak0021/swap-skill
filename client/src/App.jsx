@@ -12,6 +12,9 @@ import {
   UserRound,
   Users,
 } from 'lucide-react';
+import AuthScreen from './components/auth/AuthScreen';
+import DashboardView from './components/dashboard/DashboardView';
+import ExploreView from './components/explore/ExploreView';
 
 const API_BASE = 'http://localhost:5001/api';
 
@@ -702,224 +705,33 @@ export default function App() {
     return hasMsg || hasSwap;
   });
 
-  // Empty state messages for categories
-  const getCategoryEmptyState = (cat) => {
-    switch (cat) {
-      case 'Design':
-        return 'No design skills available right now.';
-      case 'Programming':
-        return 'No programming skills available right now.';
-      case 'Language':
-        return 'No language skills available right now.';
-      case 'Business':
-        return 'No business skills available right now.';
-      case 'Music':
-        return 'No music skills available right now.';
-      default:
-        return 'No skills available right now matching your criteria.';
-    }
-  };
-
   // =========================================================================
   // 1. WELCOME & AUTH SCREEN
   // =========================================================================
   if (!currentUser) {
     return (
-      <div style={{
-        width: '100vw',
-        minHeight: '100vh',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        background: 'linear-gradient(135deg, #f5f0ff 0%, #ede5fc 50%, #e4d7fa 100%)',
-        position: 'relative',
-        padding: '30px 16px',
-        boxSizing: 'border-box'
-      }}>
-        <div style={{ textAlign: 'center', marginBottom: '24px', zIndex: 1 }}>
-          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '14px' }}>
-            <SkillSwapLogo size={100} />
-          </div>
-          <h1 style={{ fontSize: '36px', fontWeight: '800', color: '#2e1065', margin: '0 0 6px 0', letterSpacing: '-0.5px' }}>
-            Skill Swap <span style={{ color: '#7c3aed' }}>Platform</span>
-          </h1>
-          <p style={{ color: '#6b7280', fontSize: '15px', margin: 0, fontWeight: '500' }}>
-            Exchange skills. Learn from others. Grow together.
-          </p>
-        </div>
-
-        <div style={{
-          width: '100%',
-          maxWidth: '460px',
-          backgroundColor: '#ffffff',
-          borderRadius: '24px',
-          padding: '34px',
-          boxShadow: '0 20px 45px rgba(124, 58, 237, 0.12)',
-          zIndex: 1,
-          border: '1.5px solid rgba(233, 213, 255, 0.8)'
-        }}>
-          {/* Sign In / Sign Up Switcher */}
-          <div style={{ display: 'flex', backgroundColor: '#f5f3ff', borderRadius: '12px', padding: '4px', marginBottom: '20px' }}>
-            <button
-              onClick={() => { setAuthMode('signin'); setAuthError(''); }}
-              style={{
-                flex: 1, padding: '11px', border: 'none', borderRadius: '8px', fontSize: '14px', fontWeight: '700', cursor: 'pointer',
-                backgroundColor: authMode === 'signin' ? '#7c3aed' : 'transparent',
-                color: authMode === 'signin' ? '#ffffff' : '#6b7280'
-              }}
-            >
-              Sign In
-            </button>
-            <button
-              onClick={() => { setAuthMode('signup'); setAuthError(''); }}
-              style={{
-                flex: 1, padding: '11px', border: 'none', borderRadius: '8px', fontSize: '14px', fontWeight: '700', cursor: 'pointer',
-                backgroundColor: authMode === 'signup' ? '#7c3aed' : 'transparent',
-                color: authMode === 'signup' ? '#ffffff' : '#6b7280'
-              }}
-            >
-              Create Account
-            </button>
-          </div>
-
-          <div style={{ marginBottom: '16px' }}>
-            <h2 style={{ fontSize: '20px', fontWeight: '800', color: '#111827', margin: '0 0 4px 0' }}>
-              {authMode === 'signin' ? 'Welcome Back! 👋' : 'Join Skill Swap'}
-            </h2>
-            <p style={{ fontSize: '13px', color: '#6b7280', margin: 0 }}>
-              {authMode === 'signin' ? 'Sign in to access your skills dashboard and swap sessions.' : 'Join the campus peer learning community without phone numbers.'}
-            </p>
-          </div>
-
-          {authError && (
-            <div style={{ backgroundColor: '#fee2e2', color: '#b91c1c', padding: '10px 14px', borderRadius: '10px', fontSize: '13px', marginBottom: '16px', fontWeight: '600' }}>
-              ⚠️ {authError}
-            </div>
-          )}
-
-          <form onSubmit={handleAuthSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-            {authMode === 'signup' && (
-              <>
-                <div>
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: '#374151', marginBottom: '5px' }}>
-                    Full Name
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g. Malak Mohamed"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    style={{ width: '100%', padding: '11px 14px', borderRadius: '12px', border: '1.5px solid #d1d5db', color: '#111827', backgroundColor: '#ffffff', fontSize: '14px', fontWeight: '600' }}
-                  />
-                </div>
-
-                <div>
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: '#374151', marginBottom: '5px' }}>
-                    Age (Years)
-                  </label>
-                  <input
-                    type="number"
-                    min="16"
-                    max="100"
-                    placeholder="e.g. 21"
-                    value={age}
-                    onChange={(e) => setAge(e.target.value)}
-                    style={{ width: '100%', padding: '11px 14px', borderRadius: '12px', border: '1.5px solid #d1d5db', color: '#111827', backgroundColor: '#ffffff', fontSize: '14px', fontWeight: '600' }}
-                  />
-                </div>
-              </>
-            )}
-
-            <div>
-              <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: '#374151', marginBottom: '5px' }}>
-                Email Address
-              </label>
-              <input
-                type="email"
-                required
-                placeholder="example@student.edu"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                style={{ width: '100%', padding: '11px 14px', borderRadius: '12px', border: '1.5px solid #d1d5db', color: '#111827', backgroundColor: '#ffffff', fontSize: '14px', fontWeight: '600' }}
-              />
-            </div>
-
-            <div>
-              <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: '#374151', marginBottom: '5px' }}>
-                Password
-              </label>
-              <div style={{ position: 'relative' }}>
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  required
-                  placeholder="••••••••"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  style={{ width: '100%', padding: '11px 44px 11px 14px', borderRadius: '12px', border: '1.5px solid #d1d5db', color: '#111827', backgroundColor: '#ffffff', fontSize: '14px', fontWeight: '600' }}
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  style={{ position: 'absolute', right: '12px', top: '10px', background: 'none', border: 'none', cursor: 'pointer', fontSize: '15px' }}
-                >
-                  {showPassword ? '🙈' : '👁️'}
-                </button>
-              </div>
-            </div>
-
-            {authMode === 'signup' && (
-              <div>
-                <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: '#374151', marginBottom: '5px' }}>
-                  Confirm Password
-                </label>
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  required
-                  placeholder="••••••••"
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  style={{ width: '100%', padding: '11px 14px', borderRadius: '12px', border: '1.5px solid #d1d5db', color: '#111827', backgroundColor: '#ffffff', fontSize: '14px', fontWeight: '600' }}
-                />
-              </div>
-            )}
-
-            {authMode === 'signin' && (
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '13px' }}>
-                <label style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#4b5563', cursor: 'pointer', fontWeight: '600' }}>
-                  <input type="checkbox" checked={rememberMe} onChange={(e) => setRememberMe(e.target.checked)} style={{ accentColor: '#7c3aed' }} />
-                  Remember Me
-                </label>
-                <a href="#forgot" onClick={(e) => { e.preventDefault(); alert('Password reset link sent to your email.'); }} style={{ color: '#7c3aed', textDecoration: 'none', fontWeight: '700' }}>
-                  Forgot Password?
-                </a>
-              </div>
-            )}
-
-            <button
-              type="submit"
-              disabled={authLoading}
-              style={{
-                width: '100%', padding: '12px', borderRadius: '12px', border: 'none',
-                background: 'linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%)',
-                color: '#ffffff', fontSize: '15px', fontWeight: '800', cursor: 'pointer',
-                boxShadow: '0 4px 14px rgba(124, 58, 237, 0.35)', marginTop: '4px'
-              }}
-            >
-              {authLoading ? 'Processing...' : (authMode === 'signin' ? 'Sign In' : 'Create Account')}
-            </button>
-          </form>
-
-          <div style={{ textAlign: 'center', marginTop: '18px', fontSize: '13px', color: '#6b7280' }}>
-            {authMode === 'signin' ? (
-              <span>Don't have an account? <a href="#signup" onClick={(e) => { e.preventDefault(); setAuthMode('signup'); setAuthError(''); }} style={{ color: '#7c3aed', fontWeight: '700', textDecoration: 'none' }}>Create Account</a></span>
-            ) : (
-              <span>Already have an account? <a href="#signin" onClick={(e) => { e.preventDefault(); setAuthMode('signin'); setAuthError(''); }} style={{ color: '#7c3aed', fontWeight: '700', textDecoration: 'none' }}>Sign In</a></span>
-            )}
-          </div>
-        </div>
-      </div>
+      <AuthScreen
+        mode={authMode}
+        onModeChange={(mode) => { setAuthMode(mode); setAuthError(''); }}
+        name={name}
+        onNameChange={setName}
+        age={age}
+        onAgeChange={setAge}
+        email={email}
+        onEmailChange={setEmail}
+        password={password}
+        onPasswordChange={setPassword}
+        confirmPassword={confirmPassword}
+        onConfirmPasswordChange={setConfirmPassword}
+        showPassword={showPassword}
+        onToggleShowPassword={() => setShowPassword(!showPassword)}
+        rememberMe={rememberMe}
+        onRememberMeChange={setRememberMe}
+        error={authError}
+        loading={authLoading}
+        onSubmit={handleAuthSubmit}
+        onForgotPassword={() => alert('Password reset link sent to your email.')}
+      />
     );
   }
 
@@ -1046,247 +858,36 @@ export default function App() {
               TAB 1: DASHBOARD
              ========================================================================= */}
           {activeTab === 'dashboard' && (
-            <div>
-              {/* Welcome banner */}
-              <div style={{
-                backgroundColor: '#ffffff', padding: '24px 28px', borderRadius: '20px',
-                border: '1px solid #e9d5ff', marginBottom: '24px', boxShadow: '0 4px 20px rgba(124, 58, 237, 0.05)',
-                display: 'flex', justifyContent: 'space-between', alignItems: 'center'
-              }}>
-                <div>
-                  <h2 style={{ margin: '0 0 6px 0', color: '#2e1065', fontSize: '24px', fontWeight: '800' }}>
-                    Welcome back, {currentUser.name}! 👋
-                  </h2>
-                  <p style={{ margin: 0, color: '#6b7280', fontSize: '14px' }}>
-                    Connect with peer students to trade skills, share knowledge, and achieve your university goals.
-                  </p>
-                </div>
-                <button
-                  onClick={() => setActiveTab('explore')}
-                  style={{
-                    padding: '11px 20px', borderRadius: '12px', border: 'none',
-                    background: 'linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%)',
-                    color: '#fff', fontSize: '14px', fontWeight: '700', cursor: 'pointer'
-                  }}
-                >
-                  🧭 Explore Skills
-                </button>
-              </div>
-
-              {/* Real DB Statistics */}
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '18px', marginBottom: '32px' }}>
-                <div style={{ backgroundColor: '#fff', padding: '20px', borderRadius: '16px', border: '1px solid #e9d5ff' }}>
-                  <div style={{ fontSize: '13px', color: '#6b7280', fontWeight: '600' }}>Matched Peers</div>
-                  <div style={{ fontSize: '28px', fontWeight: '800', color: '#7c3aed', marginTop: '6px' }}>{matches.length}</div>
-                </div>
-                <div style={{ backgroundColor: '#fff', padding: '20px', borderRadius: '16px', border: '1px solid #e9d5ff' }}>
-                  <div style={{ fontSize: '13px', color: '#6b7280', fontWeight: '600' }}>Completed Swaps</div>
-                  <div style={{ fontSize: '28px', fontWeight: '800', color: '#2563eb', marginTop: '6px' }}>
-                    {mySwaps.filter(s => s.status === 'completed').length}
-                  </div>
-                </div>
-                <div style={{ backgroundColor: '#fff', padding: '20px', borderRadius: '16px', border: '1px solid #e9d5ff' }}>
-                  <div style={{ fontSize: '13px', color: '#6b7280', fontWeight: '600' }}>Skills I Offer</div>
-                  <div style={{ fontSize: '28px', fontWeight: '800', color: '#059669', marginTop: '6px' }}>
-                    {currentUser.skillsToTeach?.length || 0}
-                  </div>
-                </div>
-                <div style={{ backgroundColor: '#fff', padding: '20px', borderRadius: '16px', border: '1px solid #e9d5ff' }}>
-                  <div style={{ fontSize: '13px', color: '#6b7280', fontWeight: '600' }}>Average Rating</div>
-                  <div style={{ fontSize: '18px', fontWeight: '800', color: '#d97706', marginTop: '10px' }}>
-                    {currentUser.reviewsCount > 0 ? (
-                      `⭐ ${currentUser.rating} (${currentUser.reviewsCount})`
-                    ) : (
-                      '0.0 (No reviews yet)'
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              {/* Recommended Matches */}
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-                <h3 style={{ fontSize: '18px', fontWeight: '800', color: '#111827', margin: 0 }}>
-                  🔥 Recommended Peer Matches
-                </h3>
-                <span style={{ fontSize: '13px', color: '#6b7280' }}>Based on reciprocal skill overlap</span>
-              </div>
-
-              {matches.length === 0 ? (
-                <div style={{ backgroundColor: '#fff', padding: '40px', borderRadius: '16px', textAlign: 'center', border: '1.5px dashed #e9d5ff' }}>
-                  <p style={{ color: '#4b5563', fontSize: '15px', margin: '0 0 10px 0' }}>No mutual matches found for your current skills.</p>
-                  <button onClick={() => setActiveTab('explore')} style={{ padding: '10px 18px', borderRadius: '10px', border: 'none', backgroundColor: '#7c3aed', color: '#fff', fontWeight: 'bold', cursor: 'pointer' }}>
-                    🧭 Explore Skills Catalog
-                  </button>
-                </div>
-              ) : (
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '16px' }}>
-                  {matches.map((m, idx) => {
-                    const partnerObj = students.find(s => s.id === m.partnerId);
-                    return (
-                      <div key={idx} style={{ backgroundColor: '#fff', padding: '22px', borderRadius: '16px', border: '1px solid #e9d5ff' }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
-                          <div>
-                            <h4 style={{ margin: 0, fontSize: '17px', color: '#111827' }}>🎓 {m.partnerName}</h4>
-                            <span style={{ fontSize: '12px', color: '#6b7280' }}>{m.partnerFaculty || 'University Peer'}</span>
-                          </div>
-                          <span style={{
-                            fontSize: '11px', fontWeight: '800', padding: '4px 10px', borderRadius: '20px',
-                            backgroundColor: m.matchType === 'FULL_MATCH' ? '#dcfce7' : '#fef3c7',
-                            color: m.matchType === 'FULL_MATCH' ? '#15803d' : '#b45309'
-                          }}>
-                            {m.matchType === 'FULL_MATCH' ? '🔥 FULL MATCH' : '✨ PARTIAL'}
-                          </span>
-                        </div>
-                        <div style={{ fontSize: '13px', color: '#374151', marginBottom: '8px' }}>
-                          🟢 <b>Teaches You:</b> {m.whatTheyTeachYou.join(', ') || 'N/A'}
-                        </div>
-                        <div style={{ fontSize: '13px', color: '#374151', marginBottom: '16px' }}>
-                          🔵 <b>Learns:</b> {m.whatYouTeachThem.join(', ') || 'N/A'}
-                        </div>
-                        <div style={{ display: 'flex', gap: '8px' }}>
-                          <button
-                            onClick={() => { if (partnerObj) handleOpenSwapModal(partnerObj); }}
-                            style={{ flex: 1, padding: '10px', borderRadius: '10px', border: 'none', backgroundColor: '#7c3aed', color: '#fff', fontWeight: '700', cursor: 'pointer' }}
-                          >
-                            🤝 Request Swap
-                          </button>
-                          <button
-                            onClick={() => {
-                              if (partnerObj) {
-                                setChatPartner(partnerObj);
-                                setActiveTab('messages');
-                              }
-                            }}
-                            style={{ padding: '10px 14px', borderRadius: '10px', border: '1px solid #e9d5ff', backgroundColor: '#faf5ff', color: '#7c3aed', fontWeight: '700', cursor: 'pointer' }}
-                          >
-                            💬 Chat
-                          </button>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
+            <DashboardView
+              currentUser={currentUser}
+              matches={matches}
+              students={students}
+              mySwaps={mySwaps}
+              onExplore={() => setActiveTab('explore')}
+              onRequestSwap={(partner) => handleOpenSwapModal(partner)}
+              onOpenChat={(partner) => {
+                setChatPartner(partner);
+                setActiveTab('messages');
+              }}
+              onEditProfile={() => setActiveTab('profile')}
+            />
           )}
 
           {/* =========================================================================
               TAB 2: EXPLORE SKILLS (CATEGORIES: All, Design, Programming, Language, Business, Music)
              ========================================================================= */}
           {activeTab === 'explore' && (
-            <div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '22px' }}>
-                <div>
-                  <h3 style={{ margin: 0, color: '#111827', fontSize: '20px', fontWeight: '800' }}>Available Skills & Swappers</h3>
-                  <p style={{ margin: '4px 0 0 0', color: '#6b7280', fontSize: '13px' }}>Filter skills by category or search to discover real student partners.</p>
-                </div>
-                <input
-                  type="text"
-                  placeholder="🔍 Search skill or swapper..."
-                  value={skillSearch}
-                  onChange={e => setSkillSearch(e.target.value)}
-                  style={{ padding: '10px 16px', borderRadius: '12px', border: '1.5px solid #d1d5db', width: '280px', fontSize: '14px', color: '#111827' }}
-                />
-              </div>
-
-              {/* Exact Categories Required: All, Design, Programming, Language, Business, Music */}
-              <div style={{ display: 'flex', gap: '8px', marginBottom: '22px', flexWrap: 'wrap' }}>
-                {['All', 'Design', 'Programming', 'Language', 'Business', 'Music'].map(cat => {
-                  const isSelected = selectedCategory === cat;
-                  return (
-                    <button
-                      key={cat}
-                      onClick={() => setSelectedCategory(cat)}
-                      style={{
-                        padding: '8px 18px', borderRadius: '20px', fontSize: '13px', fontWeight: '700', cursor: 'pointer',
-                        border: isSelected ? 'none' : '1px solid #e9d5ff',
-                        backgroundColor: isSelected ? '#7c3aed' : '#ffffff',
-                        color: isSelected ? '#ffffff' : '#6b7280',
-                        boxShadow: isSelected ? '0 2px 8px rgba(124, 58, 237, 0.25)' : 'none',
-                        transition: 'all 0.15s ease'
-                      }}
-                    >
-                      {cat}
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Filtered Skills List */}
-              {(() => {
-                const filtered = skillsOffered
-                  .filter(sk => sk.studentId !== currentUser.id)
-                  .filter(sk => {
-                    if (selectedCategory !== 'All' && sk.category !== selectedCategory) return false;
-                    if (skillSearch.trim()) {
-                      const q = skillSearch.toLowerCase();
-                      return sk.skillName.toLowerCase().includes(q) || sk.studentName.toLowerCase().includes(q);
-                    }
-                    return true;
-                  });
-
-                if (filtered.length === 0) {
-                  return (
-                    <div style={{ backgroundColor: '#fff', padding: '48px 24px', borderRadius: '16px', textAlign: 'center', border: '1.5px dashed #e9d5ff' }}>
-                      <div style={{ fontSize: '32px', marginBottom: '10px' }}>🔍</div>
-                      <h4 style={{ margin: '0 0 6px 0', fontSize: '16px', color: '#111827' }}>
-                        {getCategoryEmptyState(selectedCategory)}
-                      </h4>
-                      <p style={{ margin: 0, color: '#6b7280', fontSize: '13px' }}>
-                        Try switching categories or searching for a different skill term.
-                      </p>
-                    </div>
-                  );
-                }
-
-                return (
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '18px' }}>
-                    {filtered.map(sk => {
-                      const peer = students.find(s => s.id === sk.studentId);
-                      return (
-                        <div key={sk.id} style={{ backgroundColor: '#fff', padding: '22px', borderRadius: '16px', border: '1px solid #e9d5ff', display: 'flex', flexDirection: 'column' }}>
-                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                            <span style={{ fontSize: '11px', fontWeight: '800', color: '#7c3aed', textTransform: 'uppercase' }}>
-                              {sk.category || 'Skill'}
-                            </span>
-                            <span style={{ fontSize: '12px', color: '#6b7280', fontWeight: '600' }}>
-                              Age: {sk.studentAge || '—'}
-                            </span>
-                          </div>
-
-                          <h4 style={{ margin: '6px 0 10px 0', fontSize: '18px', color: '#111827', fontWeight: '800' }}>{sk.skillName}</h4>
-                          <div style={{ fontSize: '13px', color: '#4b5563', marginBottom: '6px' }}>
-                            👤 <b>Offered by:</b> {sk.studentName}
-                          </div>
-                          <div style={{ fontSize: '12px', color: '#6b7280', marginBottom: '14px' }}>
-                            🎓 {sk.studentFaculty} • {sk.studentReviewsCount > 0 ? (
-                              <span style={{ color: '#d97706', fontWeight: '700' }}>⭐ {sk.studentRating} ({sk.studentReviewsCount})</span>
-                            ) : (
-                              '0.0 (No reviews yet)'
-                            )}
-                          </div>
-                          
-                          <div style={{ marginTop: 'auto', display: 'flex', gap: '8px' }}>
-                            <button
-                              onClick={() => { if (peer) handleOpenSwapModal(peer, sk.skillName); }}
-                              style={{ flex: 1, padding: '9px', borderRadius: '10px', border: 'none', backgroundColor: '#7c3aed', color: '#fff', fontWeight: '700', fontSize: '13px', cursor: 'pointer' }}
-                            >
-                              Request Swap
-                            </button>
-                            <button
-                              onClick={() => { if (peer) setViewingStudent(peer); }}
-                              style={{ padding: '9px 12px', borderRadius: '10px', border: '1px solid #e9d5ff', backgroundColor: '#faf5ff', color: '#7c3aed', fontWeight: '700', fontSize: '13px', cursor: 'pointer' }}
-                            >
-                              Profile
-                            </button>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                );
-              })()}
-            </div>
+            <ExploreView
+              currentUser={currentUser}
+              skillsOffered={skillsOffered}
+              students={students}
+              selectedCategory={selectedCategory}
+              onCategoryChange={setSelectedCategory}
+              search={skillSearch}
+              onSearchChange={setSkillSearch}
+              onRequestSwap={(peer, skillName) => handleOpenSwapModal(peer, skillName)}
+              onViewProfile={(peer) => setViewingStudent(peer)}
+            />
           )}
 
           {/* =========================================================================
