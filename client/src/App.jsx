@@ -16,29 +16,25 @@ import AuthScreen from './components/auth/AuthScreen';
 import DashboardView from './components/dashboard/DashboardView';
 import ExploreView from './components/explore/ExploreView';
 
+
 const API_BASE = 'http://localhost:5001/api';
 
 // Skill Swap Official Logo: Two Curved Exchange Arrows + Open Book in Center
-const SkillSwapLogo = ({ size = 90, tone = 'purple' }) => {
-  const gradId = tone === 'pine' ? 'skillSwapPine' : 'skillSwapPurple';
-  const stops = tone === 'pine'
-    ? [['0%', '#2E7D6B'], ['55%', '#1F5E4F'], ['100%', '#143F35']]
-    : [['0%', '#8b5cf6'], ['50%', '#7c3aed'], ['100%', '#5b21b6']];
-  return (
+const SkillSwapLogo = ({ size = 90 }) => (
   <svg width={size} height={size} viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
     <defs>
-      <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="100%">
-        {stops.map(([offset, color]) => (
-          <stop key={offset} offset={offset} stopColor={color} />
-        ))}
+      <linearGradient id="purpleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stopColor="#8b5cf6" />
+        <stop offset="50%" stopColor="#7c3aed" />
+        <stop offset="100%" stopColor="#5b21b6" />
       </linearGradient>
     </defs>
-    <path d="M 30 50 A 35 35 0 0 1 85 30 L 78 22 M 85 30 L 88 42" stroke={`url(#${gradId})`} strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-    <polygon points="82,18 95,30 83,43" fill={`url(#${gradId})`} />
-    <path d="M 90 70 A 35 35 0 0 1 35 90 L 42 98 M 35 90 L 32 78" stroke={`url(#${gradId})`} strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-    <polygon points="38,102 25,90 37,77" fill={`url(#${gradId})`} />
+    <path d="M 30 50 A 35 35 0 0 1 85 30 L 78 22 M 85 30 L 88 42" stroke="url(#purpleGrad)" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+    <polygon points="82,18 95,30 83,43" fill="url(#purpleGrad)" />
+    <path d="M 90 70 A 35 35 0 0 1 35 90 L 42 98 M 35 90 L 32 78" stroke="url(#purpleGrad)" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+    <polygon points="38,102 25,90 37,77" fill="url(#purpleGrad)" />
     <g transform="translate(42, 42)">
-      <path d="M18 6 C13 3, 4 3, 2 5 L2 27 C4 25, 13 25, 18 28 C23 25, 32 25, 34 27 L34 5 C32 3, 23 3, 18 6 Z" fill={`url(#${gradId})`} opacity="0.95" />
+      <path d="M18 6 C13 3, 4 3, 2 5 L2 27 C4 25, 13 25, 18 28 C23 25, 32 25, 34 27 L34 5 C32 3, 23 3, 18 6 Z" fill="url(#purpleGrad)" opacity="0.95" />
       <line x1="18" y1="6" x2="18" y2="28" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" />
       <line x1="6" y1="12" x2="14" y2="12" stroke="#ffffff" strokeWidth="1.5" strokeLinecap="round" opacity="0.8" />
       <line x1="6" y1="17" x2="14" y2="17" stroke="#ffffff" strokeWidth="1.5" strokeLinecap="round" opacity="0.8" />
@@ -46,8 +42,7 @@ const SkillSwapLogo = ({ size = 90, tone = 'purple' }) => {
       <line x1="22" y1="17" x2="30" y2="17" stroke="#ffffff" strokeWidth="1.5" strokeLinecap="round" opacity="0.8" />
     </g>
   </svg>
-  );
-};
+);
 
 // Format file sizes
 function formatFileSize(bytes) {
@@ -742,117 +737,191 @@ export default function App() {
   const activeSwapsCount = mySwaps.filter(s => s.status === 'pending' || s.status === 'accepted' || s.status === 'scheduled').length;
 
   const navItems = [
-    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { id: 'explore', label: 'Explore Skills', icon: Compass },
-    { id: 'students', label: 'Find Peers', icon: Users },
-    { id: 'swaps', label: 'Swap Requests', icon: Handshake, badge: activeSwapsCount },
-    { id: 'messages', label: 'Messages', icon: MessageCircle },
-    { id: 'notifications', label: 'Notifications', icon: Bell, badge: unreadNotifsCount },
-    { id: 'reviews', label: 'Reviews & Ratings', icon: Star },
-    { id: 'profile', label: 'My Profile', icon: UserRound }
+    { id: 'dashboard', label: 'Dashboard', icon: '⚡' },
+    { id: 'explore', label: 'Explore Skills', icon: '🧭' },
+    { id: 'students', label: 'Find Peers', icon: '👥' },
+    { id: 'swaps', label: 'Swap Requests', icon: '🤝', badge: activeSwapsCount },
+    { id: 'messages', label: 'Messages', icon: '💬' },
+    { id: 'notifications', label: 'Notifications', icon: '🔔', badge: unreadNotifsCount },
+    { id: 'reviews', label: 'Reviews & Ratings', icon: '⭐' },
+    { id: 'profile', label: 'My Profile', icon: '👤' }
   ];
-  const pageTitle = navItems.find((item) => item.id === activeTab)?.label || 'Skill Swap';
-  const userInitial = currentUser.name ? currentUser.name[0].toUpperCase() : 'U';
 
   return (
-    <div className="app-shell">
-      <aside className="app-sidebar">
-        <div className="app-brand">
-          <div className="app-brand-mark">
-            <SkillSwapLogo size={30} tone="pine" />
-          </div>
+    <div style={{ display: 'flex', width: '100%', minHeight: '100vh', backgroundColor: '#f8fafc' }}>
+      
+      {/* Sidebar Navigation */}
+      <aside style={{
+        width: '270px', minWidth: '270px', backgroundColor: '#ffffff', borderRight: '1px solid #e9d5ff',
+        display: 'flex', flexDirection: 'column', height: '100vh', position: 'sticky', top: 0, zIndex: 20
+      }}>
+        {/* Brand header */}
+        <div style={{ padding: '22px 20px', borderBottom: '1px solid #f3e8ff', display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <SkillSwapLogo size={42} />
           <div>
-            <p className="app-brand-name">Skill Swap</p>
-            <span className="app-brand-kicker">Peer Exchange</span>
+            <h3 style={{ margin: 0, fontSize: '18px', fontWeight: '800', color: '#2e1065' }}>Skill Swap</h3>
+            <span style={{ fontSize: '11px', color: '#7c3aed', fontWeight: '700', letterSpacing: '0.5px' }}>PEER EXCHANGE</span>
           </div>
         </div>
 
-        <nav className="app-nav" aria-label="Primary">
-          {navItems.map((item) => {
-            const Icon = item.icon;
+        {/* Nav Items */}
+        <nav style={{ flex: 1, padding: '16px 12px', display: 'flex', flexDirection: 'column', gap: '4px', overflowY: 'auto' }}>
+          {navItems.map(item => {
             const isActive = activeTab === item.id;
             return (
               <button
                 key={item.id}
-                type="button"
-                className={`app-nav-item${isActive ? ' is-active' : ''}`}
-                aria-current={isActive ? 'page' : undefined}
                 onClick={() => setActiveTab(item.id)}
+                style={{
+                  display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '11px 14px', borderRadius: '12px', border: 'none',
+                  background: isActive ? 'linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%)' : 'transparent',
+                  color: isActive ? '#ffffff' : '#374151',
+                  fontSize: '14px', fontWeight: isActive ? '700' : '600', cursor: 'pointer', textAlign: 'left',
+                  transition: 'background 0.15s ease'
+                }}
               >
-                <span className="app-nav-label">
-                  <Icon size={18} strokeWidth={2} />
-                  <span>{item.label}</span>
+                <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                  <span style={{ fontSize: '16px' }}>{item.icon}</span>
+                  {item.label}
                 </span>
-                {item.badge > 0 && <span className="app-badge">{item.badge}</span>}
+                {item.badge > 0 && (
+                  <span style={{
+                    backgroundColor: isActive ? '#ffffff' : '#ef4444',
+                    color: isActive ? '#7c3aed' : '#ffffff',
+                    fontSize: '11px', fontWeight: '800', padding: '2px 7px', borderRadius: '10px'
+                  }}>
+                    {item.badge}
+                  </span>
+                )}
               </button>
             );
           })}
         </nav>
+
+        {/* Bottom Profile Avatar with User Menu Popover */}
+        <div style={{ padding: '16px', borderTop: '1px solid #f3e8ff', position: 'relative' }} ref={userMenuRef}>
+          {/* Avatar Click Target */}
+          <div
+            onClick={() => setShowUserMenu(!showUserMenu)}
+            style={{
+              display: 'flex', alignItems: 'center', gap: '10px', padding: '8px', borderRadius: '12px',
+              cursor: 'pointer', transition: 'background 0.15s ease',
+              backgroundColor: showUserMenu ? '#f5f0ff' : 'transparent'
+            }}
+          >
+            <div style={{
+              width: '42px', height: '42px', borderRadius: '50%', backgroundColor: '#e9d5ff', color: '#6d28d9',
+              display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: '800', fontSize: '16px',
+              border: '2px solid #c084fc'
+            }}>
+              {currentUser.name ? currentUser.name[0].toUpperCase() : 'U'}
+            </div>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ fontSize: '14px', fontWeight: '700', color: '#111827', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                {currentUser.name}
+              </div>
+              <div style={{ fontSize: '12px', color: '#6b7280' }}>
+                {currentUser.reviewsCount > 0 ? (
+                  <span style={{ color: '#d97706', fontWeight: '700' }}>⭐ {currentUser.rating} ({currentUser.reviewsCount})</span>
+                ) : (
+                  <span>0.0 (No reviews yet)</span>
+                )}
+              </div>
+            </div>
+            <span style={{ fontSize: '14px', color: '#7c3aed' }}>{showUserMenu ? '▲' : '▼'}</span>
+          </div>
+
+          {/* Interactive User Menu Popover (Requirement 5) */}
+          {showUserMenu && (
+            <div style={{
+              position: 'absolute', bottom: '75px', left: '16px', right: '16px', backgroundColor: '#ffffff',
+              borderRadius: '16px', padding: '14px', boxShadow: '0 10px 30px rgba(124, 58, 237, 0.18)',
+              border: '1.5px solid #e9d5ff', zIndex: 100
+            }}>
+              <div style={{ borderBottom: '1px solid #f3e8ff', paddingBottom: '10px', marginBottom: '8px' }}>
+                <div style={{ fontWeight: '800', fontSize: '15px', color: '#2e1065' }}>{currentUser.name}</div>
+                <div style={{ fontSize: '12px', color: '#6b7280', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  {currentUser.email}
+                </div>
+                <div style={{ fontSize: '12px', color: '#7c3aed', fontWeight: '700', marginTop: '2px' }}>
+                  Age: {currentUser.age !== undefined && currentUser.age !== null ? currentUser.age : 'Not specified'}
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                <button
+                  onClick={() => { setActiveTab('profile'); setShowUserMenu(false); }}
+                  style={{ width: '100%', padding: '8px 10px', border: 'none', background: 'transparent', textAlign: 'left', borderRadius: '8px', fontSize: '13px', fontWeight: '600', color: '#374151', cursor: 'pointer' }}
+                >
+                  👤 My Profile
+                </button>
+                <button
+                  onClick={() => { setActiveTab('profile'); setShowUserMenu(false); }}
+                  style={{ width: '100%', padding: '8px 10px', border: 'none', background: 'transparent', textAlign: 'left', borderRadius: '8px', fontSize: '13px', fontWeight: '600', color: '#374151', cursor: 'pointer' }}
+                >
+                  ✏️ Edit Profile
+                </button>
+                <button
+                  onClick={() => { setShowUserMenu(false); setShowLogoutModal(true); }}
+                  style={{ width: '100%', padding: '8px 10px', border: 'none', background: '#fff1f2', textAlign: 'left', borderRadius: '8px', fontSize: '13px', fontWeight: '700', color: '#dc2626', cursor: 'pointer', marginTop: '4px' }}
+                >
+                  🚪 Log Out
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Regular Logout button below avatar */}
+          <button
+            onClick={() => setShowLogoutModal(true)}
+            style={{
+              width: '100%', marginTop: '8px', padding: '9px', borderRadius: '10px', border: '1px solid #fee2e2',
+              backgroundColor: '#fff1f2', color: '#e11d48', fontSize: '13px', fontWeight: '700', cursor: 'pointer'
+            }}
+          >
+            Log Out
+          </button>
+        </div>
       </aside>
 
-      <main className="app-workspace">
-        <header className="app-topbar">
-          <h1 className="app-page-title">{pageTitle}</h1>
-          <div className="app-topbar-actions">
-            <span className="app-topbar-context">
-              {currentUser.faculty || 'University Peer'} · Age {currentUser.age || '—'}
+      {/* Main Content Viewport */}
+      <main style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0, height: '100vh', overflowY: 'auto' }}>
+        {/* Top Header */}
+        <header style={{
+          height: '70px', minHeight: '70px', backgroundColor: '#ffffff', borderBottom: '1px solid #e9d5ff',
+          display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 32px', position: 'sticky', top: 0, zIndex: 10
+        }}>
+          <div>
+            <h2 style={{ margin: 0, fontSize: '20px', fontWeight: '800', color: '#2e1065', textTransform: 'capitalize' }}>
+              {activeTab === 'students' ? 'Find Peers' : activeTab.replace('-', ' ')}
+            </h2>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+            <span style={{ fontSize: '13px', color: '#4b5563', fontWeight: '600' }}>
+              🎓 {currentUser.faculty || 'University Peer'} • Age: {currentUser.age || '—'}
             </span>
             <button
-              type="button"
-              className="app-icon-button"
-              aria-label="Notifications"
               onClick={() => setActiveTab('notifications')}
+              style={{
+                position: 'relative', background: '#f5f3ff', border: '1px solid #e9d5ff',
+                padding: '8px 12px', borderRadius: '10px', cursor: 'pointer', fontSize: '15px'
+              }}
             >
-              <Bell size={18} />
-              {unreadNotifsCount > 0 && <span className="app-icon-badge">{unreadNotifsCount}</span>}
-            </button>
-            <div className="app-user-menu" ref={userMenuRef}>
-              <button
-                type="button"
-                className="app-user-trigger"
-                aria-haspopup="menu"
-                aria-expanded={showUserMenu}
-                onClick={() => setShowUserMenu(!showUserMenu)}
-              >
-                <span className="app-avatar">{userInitial}</span>
-                <span className="app-user-meta">
-                  <span className="app-user-name">{currentUser.name}</span>
-                  <span className="app-user-role">
-                    {currentUser.reviewsCount > 0 ? `${currentUser.rating} · ${currentUser.reviewsCount} reviews` : 'No reviews yet'}
-                  </span>
+              🔔
+              {unreadNotifsCount > 0 && (
+                <span style={{
+                  position: 'absolute', top: '-4px', right: '-4px', backgroundColor: '#ef4444',
+                  color: '#fff', fontSize: '10px', fontWeight: '800', padding: '1px 5px', borderRadius: '10px'
+                }}>
+                  {unreadNotifsCount}
                 </span>
-                <ChevronDown size={16} className={`app-chevron${showUserMenu ? ' is-open' : ''}`} />
-              </button>
-              {showUserMenu && (
-                <div className="app-user-dropdown" role="menu">
-                  <div className="app-user-dropdown-head">
-                    <strong>{currentUser.name}</strong>
-                    <span>{currentUser.email}</span>
-                    <span>Age: {currentUser.age !== undefined && currentUser.age !== null ? currentUser.age : 'Not specified'}</span>
-                    <span className="app-user-rating">
-                      {currentUser.reviewsCount > 0
-                        ? `Rating ${currentUser.rating} (${currentUser.reviewsCount})`
-                        : '0.0 (No reviews yet)'}
-                    </span>
-                  </div>
-                  <button type="button" className="app-menu-item" role="menuitem" onClick={() => { setActiveTab('profile'); setShowUserMenu(false); }}>
-                    <UserRound size={16} /> My Profile
-                  </button>
-                  <button type="button" className="app-menu-item" role="menuitem" onClick={() => { setActiveTab('profile'); setShowUserMenu(false); }}>
-                    <Pencil size={16} /> Edit Profile
-                  </button>
-                  <button type="button" className="app-menu-item is-danger" role="menuitem" onClick={() => { setShowUserMenu(false); setShowLogoutModal(true); }}>
-                    <LogOut size={16} /> Log Out
-                  </button>
-                </div>
               )}
-            </div>
+            </button>
           </div>
         </header>
 
-        <div className="app-content">
-
-
+        {/* Content Tabs */}
+        <div style={{ flex: 1, padding: '32px' }}>
 
           {/* =========================================================================
               TAB 1: DASHBOARD
@@ -1816,26 +1885,6 @@ export default function App() {
 
         </div>
       </main>
-
-      <nav className="app-bottom-nav" aria-label="Mobile">
-        {navItems.map((item) => {
-          const Icon = item.icon;
-          const isActive = activeTab === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              className={`app-bottom-link${isActive ? ' is-active' : ''}`}
-              aria-current={isActive ? 'page' : undefined}
-              onClick={() => setActiveTab(item.id)}
-            >
-              <Icon size={18} strokeWidth={2} />
-              <span>{item.label}</span>
-              {item.badge > 0 && <span className="app-bottom-badge">{item.badge}</span>}
-            </button>
-          );
-        })}
-      </nav>
 
       {/* =========================================================================
           MODAL: LOGOUT CONFIRMATION DIALOG (AS REQUESTED)
